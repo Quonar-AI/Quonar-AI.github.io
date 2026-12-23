@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="description" content="Quonar AI developer accounts.">
+  <title>Create your account | Quonar AI</title>
+  <link rel="icon" type="image/png" href="quonar-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .auth-wrap{max-width:520px;margin:70px auto 100px}
+    .auth-panel{padding:clamp(24px,5vw,42px)}
+    .auth-panel h1{font-size:clamp(2.1rem,5vw,3rem);margin:12px 0}
+    .auth-panel>p{color:var(--muted);margin-bottom:25px}
+    .auth-form{display:grid;gap:17px;margin-top:24px}
+    .auth-form label{display:block;font-weight:650;margin-bottom:7px}
+    .auth-form input{width:100%;padding:13px 15px;color:var(--text);background:rgba(7,11,31,.75);border:1px solid var(--line);border-radius:12px;outline:none}
+    .auth-form input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,157,255,.12)}
+    .auth-form button{width:100%;margin-top:5px}
+    .auth-status{min-height:25px;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+    .auth-status.error{color:#ff929c} .auth-status.success{color:#8de0b1}
+    .auth-switch{margin-top:22px;color:var(--muted);text-align:center}
+    .auth-switch a,.text-link{color:var(--blue-2)}
+    .account-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .account-email{color:var(--blue-2);overflow-wrap:anywhere}
+    .dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:25px}
+    .dashboard-tile{padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(7,11,31,.35)}
+    .dashboard-tile p{color:var(--muted);margin-top:8px}
+    @media(max-width:620px){.dashboard-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html" aria-label="Quonar AI home"><img src="quonar-icon.png" alt=""><span>Quonar AI</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html" class="nav-cta">Contact</a><a href="login.html" class="nav-cta">Sign in</a>
+    </nav>
+  </div>
+</header>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+<section class="auth-wrap"><div class="content-panel auth-panel">
+  <span class="eyebrow">Quonar Developer</span><h1><span class="gradient-text">Create your account.</span></h1>
+  <p>Join the Quonar developer platform. Verify your email to activate your account.</p>
+  <p id="config-note" class="auth-status error" hidden>Before publishing, replace <code>sb_publishable_9du-MJMC7oMRDyEs_PRBdA_lWAkY2_2</code> in this page with your Supabase publishable key.</p>
+  <form class="auth-form" id="register-form" data-auth-form>
+    <div><label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required></div>
+    <div><label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+    <div><label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Enter your password again" required></div>
+    <button class="button button-primary" type="submit">Create account <span aria-hidden="true">→</span></button>
+    <p class="auth-status" role="status" aria-live="polite"></p>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+</div></section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><span>© 2026 Quonar AI. Built for curious minds.</span><div class="footer-links"><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="login.html">Developer sign in</a></div></div></footer>
+<script src="site.js"></script>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Supabase browser configuration. Publishable keys are intended for frontend use.
+const SUPABASE_URL = 'https://yirrksqrdhgehpmmtohy.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9du-MJMC7oMRDyEs_PRBdA_lWAkY2_2';
+if (SUPABASE_PUBLISHABLE_KEY === 'sb_publishable_9du-MJMC7oMRDyEs_PRBdA_lWAkY2_2') {
+  document.querySelectorAll('[data-auth-form]').forEach(form => {
+    const status = form.querySelector('.auth-status');
+    if (status) { status.textContent = 'Setup needed: add your Supabase publishable key in this page before using accounts.'; status.className = 'auth-status error'; }
+    form.querySelectorAll('input,button').forEach(el => el.disabled = true);
+  });
+  const note = document.getElementById('config-note');
+  if(note) note.hidden = false;
+} else {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const currentPage = location.pathname.split('/').pop();
+  const redirectUrl = new URL('dashboard.html', location.href).toString();
+
+  if (currentPage === 'register.html') {
+    const form = document.getElementById('register-form');
+    form?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = form.querySelector('.auth-status');
+      const button = form.querySelector('button[type="submit"]');
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      if (password !== form.confirm_password.value) { status.textContent = 'Passwords do not match.'; status.className='auth-status error'; return; }
+      button.disabled = true; button.textContent='Creating account…'; status.textContent='';
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl } });
+      if (error) { status.textContent=error.message; status.className='auth-status error'; }
+      else if (data.session) { location.href='dashboard.html'; }
+      else { status.textContent='Account created. Check your email and confirm your address, then sign in.'; status.className='auth-status success'; form.reset(); }
+      button.disabled=false; button.textContent='Create account';
+    });
+  }
+  if (currentPage === 'login.html') {
+    const form = document.getElementById('login-form');
+    form?.addEventListener('submit', async e => {
+      e.preventDefault(); const status=form.querySelector('.auth-status'); const button=form.querySelector('button[type="submit"]');
+      button.disabled=true; button.textContent='Signing in…';
+      const { error } = await supabase.auth.signInWithPassword({ email:form.email.value.trim(), password:form.password.value });
+      if (error) { status.textContent=error.message; status.className='auth-status error'; button.disabled=false; button.textContent='Sign in'; }
+      else location.href='dashboard.html';
+    });
+    document.getElementById('forgot-password')?.addEventListener('click', async e => {
+      e.preventDefault(); const email=form.email.value.trim(); const status=form.querySelector('.auth-status');
+      if(!email){status.textContent='Enter your email address first.';status.className='auth-status error';return;}
+      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/login.html'});
+      status.textContent=error?error.message:'Password reset email sent if that account exists.';status.className='auth-status success';
+    });
+  }
+  if (currentPage === 'dashboard.html') {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) location.replace('login.html');
+    else {
+      document.getElementById('account-email').textContent=session.user.email || 'Signed-in developer';
+      document.getElementById('sign-out').addEventListener('click', async () => { await supabase.auth.signOut(); location.replace('login.html'); });
+    }
+  }
+}
+</script>
+</body></html>
