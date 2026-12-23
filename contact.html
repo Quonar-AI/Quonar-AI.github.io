@@ -10,6 +10,7 @@
   <link rel="icon" type="image/png" href="quonar-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
 <header class="site-header">
@@ -113,16 +114,16 @@
   </form>
 </section>
 
-<!-- EmailJS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <script>
 (function () {
+
   const form = document.getElementById('contact-form');
   const button = document.getElementById('send-button');
   const status = document.getElementById('form-status');
 
-  // These placeholders are replaced by GitHub Actions during deployment.
+  // GitHub Actions replaces these placeholders during deployment.
   const EMAILJS_PUBLIC_KEY = '__EMAILJS_PUBLIC_KEY__';
   const EMAILJS_SERVICE_ID = '__EMAILJS_SERVICE_ID__';
   const EMAILJS_TEMPLATE_ID = '__EMAILJS_TEMPLATE_ID__';
@@ -132,21 +133,31 @@
     status.className = 'form-status' + (kind ? ' ' + kind : '');
   }
 
-  // Check that GitHub Actions injected all configuration values.
-  if (
-    EMAILJS_PUBLIC_KEY.startsWith('__') ||
-    EMAILJS_SERVICE_ID.startsWith('__') ||
-    EMAILJS_TEMPLATE_ID.startsWith('__')
-  ) {
+  // Check injected configuration.
+  const config = {
+    publicKey: EMAILJS_PUBLIC_KEY,
+    serviceId: EMAILJS_SERVICE_ID,
+    templateId: EMAILJS_TEMPLATE_ID
+  };
+
+  if (Object.values(config).some(value =>
+    !value || value.startsWith('__')
+  )) {
+    console.error('EmailJS configuration is missing:', {
+      publicKeyPresent: !!config.publicKey && !config.publicKey.startsWith('__'),
+      serviceIdPresent: !!config.serviceId && !config.serviceId.startsWith('__'),
+      templateIdPresent: !!config.templateId && !config.templateId.startsWith('__')
+    });
+
     showStatus(
       'The contact service is not configured. Please contact the website administrator.',
       'error'
     );
-    console.error('EmailJS configuration placeholders were not replaced.');
     return;
   }
 
   if (!window.emailjs) {
+    console.error('EmailJS SDK failed to load.');
     showStatus(
       'The message service could not load. Please refresh and try again.',
       'error'
@@ -159,6 +170,7 @@
   });
 
   form.addEventListener('submit', async function (event) {
+
     event.preventDefault();
 
     if (!form.reportValidity()) return;
@@ -180,11 +192,18 @@
     };
 
     try {
-      await emailjs.send(
+
+      console.log('Quonar: Sending EmailJS request...');
+
+      const response = await emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
         templateParams
       );
+
+      console.log('EmailJS SUCCESS:', response);
+      console.log('EmailJS status:', response.status);
+      console.log('EmailJS text:', response.text);
 
       showStatus(
         'Thanks! Your message has been sent to the Quonar AI team.',
@@ -194,7 +213,13 @@
       form.reset();
 
     } catch (error) {
-      console.error('Quonar EmailJS error:', error);
+
+      console.error('EMAILJS ERROR DETAILS');
+      console.error('Error object:', error);
+      console.error('Error status:', error?.status);
+      console.error('Error text:', error?.text);
+      console.error('Error message:', error?.message);
+      console.error('Error JSON:', JSON.stringify(error, Object.getOwnPropertyNames(error || {})));
 
       showStatus(
         'Sorry, we could not send your message. Please try again in a moment.',
@@ -202,9 +227,12 @@
       );
 
     } finally {
+
       button.disabled = false;
       button.innerHTML = 'Send message <span aria-hidden="true">→</span>';
+
     }
+
   });
 
 })();
