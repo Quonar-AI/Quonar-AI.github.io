@@ -1,9 +1,9 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b1f">
   <meta name="description" content="Contact Quonar AI with feedback, questions and ideas.">
   <title>Contact | Quonar AI</title>
@@ -123,7 +123,7 @@
   const button = document.getElementById('send-button');
   const status = document.getElementById('form-status');
 
-  // GitHub Actions replaces these placeholders during deployment.
+  // GitHub Actions injects these values during deployment.
   const EMAILJS_PUBLIC_KEY = '__EMAILJS_PUBLIC_KEY__';
   const EMAILJS_SERVICE_ID = '__EMAILJS_SERVICE_ID__';
   const EMAILJS_TEMPLATE_ID = '__EMAILJS_TEMPLATE_ID__';
@@ -133,38 +133,35 @@
     status.className = 'form-status' + (kind ? ' ' + kind : '');
   }
 
-  // Check injected configuration.
-  const config = {
-    publicKey: EMAILJS_PUBLIC_KEY,
-    serviceId: EMAILJS_SERVICE_ID,
-    templateId: EMAILJS_TEMPLATE_ID
-  };
+  // Verify configuration.
+  const configuration = [
+    EMAILJS_PUBLIC_KEY,
+    EMAILJS_SERVICE_ID,
+    EMAILJS_TEMPLATE_ID
+  ];
 
-  if (Object.values(config).some(value =>
-    !value || value.startsWith('__')
-  )) {
-    console.error('EmailJS configuration is missing:', {
-      publicKeyPresent: !!config.publicKey && !config.publicKey.startsWith('__'),
-      serviceIdPresent: !!config.serviceId && !config.serviceId.startsWith('__'),
-      templateIdPresent: !!config.templateId && !config.templateId.startsWith('__')
-    });
+  if (configuration.some(value => !value || value.startsWith('__'))) {
+    console.error('EmailJS configuration has not been injected.');
 
     showStatus(
-      'The contact service is not configured. Please contact the website administrator.',
+      'Contact service is not configured. Please contact the administrator.',
       'error'
     );
     return;
   }
 
+  // Verify EmailJS SDK.
   if (!window.emailjs) {
     console.error('EmailJS SDK failed to load.');
+
     showStatus(
-      'The message service could not load. Please refresh and try again.',
+      'Email service could not load. Please refresh the page.',
       'error'
     );
     return;
   }
 
+  // Initialize EmailJS.
   emailjs.init({
     publicKey: EMAILJS_PUBLIC_KEY
   });
@@ -175,7 +172,7 @@
 
     if (!form.reportValidity()) return;
 
-    // Honeypot spam protection.
+    // Honeypot anti-spam.
     if (form.elements.company_website.value.trim()) {
       showStatus('Thanks! Your message has been received.', 'success');
       form.reset();
@@ -193,7 +190,7 @@
 
     try {
 
-      console.log('Quonar: Sending EmailJS request...');
+      console.log('Quonar AI: Sending EmailJS request...');
 
       const response = await emailjs.send(
         EMAILJS_SERVICE_ID,
@@ -201,9 +198,7 @@
         templateParams
       );
 
-      console.log('EmailJS SUCCESS:', response);
-      console.log('EmailJS status:', response.status);
-      console.log('EmailJS text:', response.text);
+      console.log('EMAILJS SUCCESS:', response);
 
       showStatus(
         'Thanks! Your message has been sent to the Quonar AI team.',
@@ -214,15 +209,16 @@
 
     } catch (error) {
 
-      console.error('EMAILJS ERROR DETAILS');
-      console.error('Error object:', error);
-      console.error('Error status:', error?.status);
-      console.error('Error text:', error?.text);
-      console.error('Error message:', error?.message);
-      console.error('Error JSON:', JSON.stringify(error, Object.getOwnPropertyNames(error || {})));
+      console.error('EMAILJS ERROR:', error);
+      console.error('EMAILJS STATUS:', error?.status);
+      console.error('EMAILJS RESPONSE:', error?.text);
+      console.error('EMAILJS MESSAGE:', error?.message);
+
+      const errorStatus = error?.status || 'unknown';
+      const errorText = error?.text || error?.message || 'Unknown error';
 
       showStatus(
-        'Sorry, we could not send your message. Please try again in a moment.',
+        'EmailJS error ' + errorStatus + ': ' + errorText,
         'error'
       );
 
