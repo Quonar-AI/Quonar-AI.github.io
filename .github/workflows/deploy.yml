@@ -1,0 +1,73 @@
+
+name: Deploy Quonar AI
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject EmailJS configuration
+        env:
+          EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+          EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
+          EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          path = Path("contact.html")
+          html = path.read_text(encoding="utf-8")
+
+          replacements = {
+              "__EMAILJS_PUBLIC_KEY__": os.environ["EMAILJS_PUBLIC_KEY"],
+              "__EMAILJS_SERVICE_ID__": os.environ["EMAILJS_SERVICE_ID"],
+              "__EMAILJS_TEMPLATE_ID__": os.environ["EMAILJS_TEMPLATE_ID"],
+          }
+
+          for old, new in replacements.items():
+              if not new:
+                  raise ValueError(f"Missing configuration: {old}")
+              html = html.replace(old, new)
+
+          if any(key in html for key in replacements):
+              raise ValueError("EmailJS placeholders were not all replaced")
+
+          path.write_text(html, encoding="utf-8")
+          PY
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
