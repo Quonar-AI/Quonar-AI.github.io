@@ -8,6 +8,7 @@
   <title>Home | Quonar AI</title>
   <link rel="icon" type="image/png" href="quonar-icon.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="privacy-ads.css">
 </head>
 <body>
 <header class="site-header">
@@ -18,9 +19,8 @@
       <a href="index.html" aria-current="page">Home</a>
       <a href="features.html" >Features</a>
       <a href="faq.html" >FAQ</a>
-      <a href="contact.html" class="nav-cta" >Contact</a>
-          <a href="login.html" class="nav-cta">Sign in</a>
-    </nav>
+      
+    <a href="contact.html" class="nav-cta">Contact</a></nav>
   </div>
 </header>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -57,6 +57,13 @@
 </section>
 
 </main>
+
+<section class="ad-footer" data-quonar-ad-slot aria-label="Advertisement">
+  <div style="width:100%">
+    <span class="ad-footer-label">Advertisement</span>
+    <!-- The ad is loaded only after the visitor agrees and real AdSense IDs are configured. -->
+  </div>
+</section>
 <footer class="site-footer">
   <div class="footer-inner">
     <span>© 2026 Quonar AI. Built for curious minds.</span>
@@ -65,5 +72,6 @@
 </footer>
 <script src="site.js"></script>
 <script type="module" src="nav-auth.js"></script>
+<script src="privacy-ads.js"></script>
 </body>
 </html>
