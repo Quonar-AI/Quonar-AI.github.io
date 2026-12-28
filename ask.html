@@ -1,17 +1,320 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b1f"><title>Ask | Quonar AI</title><link rel="icon" href="quonar-icon.png"><link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="privacy-ads.css"><style>
-.ask-wrap{max-width:900px;margin:48px auto 90px;padding:0 20px}.ask-panel{padding:clamp(20px,4vw,34px)}.chat-log{display:grid;gap:14px;margin:22px 0;min-height:180px;max-height:52vh;overflow:auto}.bubble{padding:15px 17px;border:1px solid var(--line);border-radius:15px;background:rgba(7,11,31,.55);white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{border-color:rgba(59,157,255,.45);background:rgba(59,157,255,.09)}.ask-form{display:grid;gap:12px}.ask-form textarea,.ask-form input{width:100%;padding:14px;color:var(--text);background:rgba(7,11,31,.8);border:1px solid var(--line);border-radius:12px}.ask-form textarea{min-height:100px;resize:vertical}.ask-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ask-row select{flex:1;min-width:180px;padding:12px;color:var(--text);background:#10173a;border:1px solid var(--line);border-radius:10px}.ask-status{color:var(--muted);min-height:24px}.ask-status.error{color:#ff929c}.key-gate{padding:16px;border:1px solid var(--line);border-radius:14px;margin:16px 0;color:var(--muted)}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b1f"><title>Ask | Quonar AI</title><link rel="icon" href="quonar-icon.png"><link rel="stylesheet" href="styles.css"><style>
+.ask-wrap{max-width:900px;margin:48px auto 90px;padding:0 20px}.ask-panel{padding:clamp(20px,4vw,34px)}.chat-log{display:grid;gap:14px;margin:22px 0;min-height:180px;max-height:52vh;overflow:auto}.bubble{padding:15px 17px;border:1px solid var(--line);border-radius:15px;background:rgba(7,11,31,.55);white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{border-color:rgba(59,157,255,.45);background:rgba(59,157,255,.09)}.ask-form{display:grid;gap:12px}.ask-form textarea,.ask-form input{width:100%;padding:14px;color:var(--text);background:rgba(7,11,31,.8);border:1px solid var(--line);border-radius:12px}.ask-form textarea{min-height:100px;resize:vertical}.ask-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ask-row select{flex:1;min-width:180px;padding:12px;color:var(--text);background:#10173a;border:1px solid var(--line);border-radius:10px}.ask-status{color:var(--muted);min-height:24px}.ask-status.error{color:#ff929c}
+/* ChatGPT-style model picker */
+.model-picker{position:relative;display:inline-flex;align-items:center;z-index:30}.model-picker-trigger{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:#202124;color:#f3f4f6;font:inherit;cursor:pointer;transition:background .18s,border-color .18s}.model-picker-trigger:hover,.model-picker-trigger[aria-expanded="true"]{background:#303134;border-color:rgba(255,255,255,.18)}.model-picker-chevron{font-size:13px;opacity:.8;transition:transform .18s}.model-picker-trigger[aria-expanded="true"] .model-picker-chevron{transform:rotate(180deg)}.model-picker-menu{position:absolute;z-index:31;right:0;left:auto;top:calc(100% + 9px);width:240px;max-width:calc(100vw - 32px);padding:7px;background:#202124;border:1px solid rgba(255,255,255,.1);border-radius:17px;box-shadow:0 16px 42px rgba(0,0,0,.4)}.model-option{display:block;width:100%;padding:11px 12px;text-align:left;border:0;border-radius:11px;background:transparent;color:#f3f4f6;cursor:pointer;font:inherit}.model-option:hover,.model-option[aria-checked="true"]{background:#34363a}.model-option strong{display:block;font-size:14px;font-weight:600}.model-option small{display:block;margin-top:3px;color:#a8abb3;font-size:12px}.model-picker[hidden],.model-picker-menu[hidden]{display:none!important}.composer-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.model-caption{font-size:12px;color:var(--muted);margin-left:5px}.bubble h1,.bubble h2,.bubble h3{margin:12px 0 7px;line-height:1.25}.bubble p{margin:7px 0}.bubble ul,.bubble ol{margin:7px 0;padding-left:24px}.bubble li{margin:4px 0}.bubble blockquote{margin:8px 0;padding:7px 12px;border-left:3px solid #3b9dff;color:var(--muted)}.bubble pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px;border-radius:9px;background:#050817}.bubble code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(255,255,255,.08);padding:2px 5px;border-radius:5px}.bubble pre code{background:none;padding:0}.bubble a{color:#75baff;text-decoration:underline}
+.key-gate{padding:16px;border:1px solid var(--line);border-radius:14px;margin:16px 0;color:var(--muted)}
+.reply-meta{font-size:12px;font-weight:650;letter-spacing:.02em;color:#8fc8ff;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.reply-body{overflow-wrap:anywhere}.model-picker-trigger:disabled,.model-option:disabled{opacity:.55;cursor:not-allowed}
 </style></head><body>
 <header class="site-header"><div class="nav-wrap"><a class="brand" href="index.html"><img src="quonar-icon.png" alt=""><span>Quonar AI</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button><nav class="nav-links" id="primary-nav"><a href="index.html">Home</a><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html" class="nav-cta">Contact</a></nav></div></header>
-<canvas id="stars" aria-hidden="true"></canvas><main class="ask-wrap"><header class="page-head"><span class="eyebrow">QUONAR AI · SPARKV1</span><h1><span class="gradient-text">Ask Quonar</span></h1><p class="intro">Chat with SparkV1 using one of your active Quonar API keys.</p></header><section class="glass-card ask-panel"><div id="gate" class="key-gate">Checking your account…</div><div id="chat-area" hidden><label for="api-key">Your API key</label><div class="ask-row"><input id="api-key" type="password" autocomplete="off" placeholder="Paste your qnr_api_… key" required><a href="api-keys.html">Manage API keys</a></div><p class="muted">For security, the full key is shown only once when you create it. Paste it here to use Ask.</p><div id="chat-log" class="chat-log" aria-live="polite"><div class="bubble">Hello! I'm SparkV1. What would you like to ask?</div></div><form id="ask-form" class="ask-form"><textarea id="prompt" maxlength="6000" placeholder="Ask SparkV1 something…" required></textarea><div class="ask-row"><button class="button button-primary" type="submit" id="send">Send message →</button><span id="status" class="ask-status" role="status"></span></div></form></div></section></main><footer class="site-footer"><div class="footer-inner"><span>© 2026 Quonar AI. Built for curious minds.</span><div class="footer-links"><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div></footer><script src="site.js"></script><script type="module" src="nav-auth.js"></script>
+<canvas id="stars" aria-hidden="true"></canvas><main class="ask-wrap"><header class="page-head"><span class="eyebrow">QUONAR AI · MODEL SELECTOR</span><h1><span class="gradient-text">Ask Quonar</span></h1><p class="intro">Chat with Quonar AI. Choose SparkV1, SparkV2 or SparkFlash. Each reply shows the model that generated it.</p></header><section class="glass-card ask-panel"><div id="gate" class="key-gate">Checking your account…</div><div id="chat-area" hidden><label for="api-key">Your API key</label><div class="ask-row"><input id="api-key" type="password" autocomplete="off" placeholder="Paste your qnr_api_… key" required><a href="api-keys.html">Manage API keys</a></div><p class="muted">For security, the full key is shown only once when you create it. Paste it here to use Ask.</p><div id="chat-log" class="chat-log" aria-live="polite"><div class="bubble">Hello! I'm Quonar AI. Choose SparkV1, SparkV2 or SparkFlash below. The selected model is checked before each message.</div></div><form id="ask-form" class="ask-form"><textarea id="prompt" maxlength="6000" placeholder="Message Quonar AI…" required></textarea><div class="composer-actions"><div class="model-picker" id="model-picker">
+<button class="model-picker-trigger" id="model-picker-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="model-picker-menu"><span id="model-picker-label">SparkV1</span><span class="model-picker-chevron" aria-hidden="true">⌄</span></button>
+<div class="model-picker-menu" id="model-picker-menu" role="menu" hidden>
+<button class="model-option" type="button" role="menuitemradio" aria-checked="true" data-mode="SparkV1"><strong>SparkV1</strong><small>Faster everyday responses</small></button>
+<button class="model-option" type="button" role="menuitemradio" aria-checked="false" data-mode="SparkV2"><strong>SparkV2</strong><small>More capable reasoning</small></button>
+<button class="model-option" type="button" role="menuitemradio" aria-checked="false" data-mode="SparkFlash"><strong>SparkFlash</strong><small>Fastest responses · 2,000 credits/hour</small></button>
+</div></div><button class="button button-primary" type="submit" id="send">Send message →</button></div><span id="status" class="ask-status" role="status">Selected model: SparkV1</span></form></div></section></main><footer class="site-footer"><div class="footer-inner"><span>© 2026 Quonar AI. Built for curious minds.</span><div class="footer-links"><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div></footer><script src="site.js"></script><script type="module" src="nav-auth.js"></script>
 <script type="module">
-import {watchAuth} from './auth.js'; import {QUONAR_API_BASE_URL} from './api-config.js';
-const gate=document.querySelector('#gate'), area=document.querySelector('#chat-area'), keySelect=document.querySelector('#api-key'), log=document.querySelector('#chat-log'), form=document.querySelector('#ask-form'), prompt=document.querySelector('#prompt'), status=document.querySelector('#status'), send=document.querySelector('#send');
-let currentUser=null, history=[];
-function bubble(text,who){const d=document.createElement('div');d.className='bubble '+(who||'');d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;}
-async function loadKeys(){if(!currentUser)return;const token=await currentUser.getIdToken();const r=await fetch(QUONAR_API_BASE_URL+'/v1/keys',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Could not load API keys ('+r.status+').');const data=await r.json();const active=(data.keys||[]).filter(k=>k.status==='active').length;if(!active)bubble('You do not have an active API key yet. Create one in API Keys, then paste it above.');}
-watchAuth(async user=>{if(!user||!user.emailVerified){location.replace('login.html');return;}currentUser=user;gate.textContent='Loading your API keys…';try{await loadKeys();gate.hidden=true;area.hidden=false;}catch(e){gate.textContent=e.message+' Check that your Colab backend is running and api-config.js has its current ngrok URL.';}});
-form.addEventListener('submit',async e=>{e.preventDefault();const text=prompt.value.trim(), key=keySelect.value.trim();if(!key){status.textContent='Paste an active API key first.';status.className='ask-status error';return;}if(!text)return;if(QUONAR_API_BASE_URL.includes('YOUR-NGROK-URL')){status.textContent='Set your live Colab/ngrok URL in api-config.js first.';status.className='ask-status error';return;}bubble(text,'user');history.push({role:'user',content:text});prompt.value='';send.disabled=true;status.textContent='SparkV1 is thinking…';status.className='ask-status';try{const r=await fetch(QUONAR_API_BASE_URL+'/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':key},body:JSON.stringify({messages:history})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.detail||'Chat request failed ('+r.status+').');const answer=data.reply||data.response||'No response returned.';bubble(answer,'');history.push({role:'assistant',content:answer});status.textContent='';}catch(err){history.pop();status.textContent=err.message;status.className='ask-status error';}finally{send.disabled=false;prompt.focus();}});
-</script><script src="privacy-ads.js"></script>
-</body></html>
+import { watchAuth } from './auth.js';
+import { QUONAR_API_BASE_URL } from './api-config.js';
+
+const gate = document.querySelector('#gate');
+const area = document.querySelector('#chat-area');
+const keyInput = document.querySelector('#api-key');
+const log = document.querySelector('#chat-log');
+const form = document.querySelector('#ask-form');
+const promptInput = document.querySelector('#prompt');
+const status = document.querySelector('#status');
+const send = document.querySelector('#send');
+const pickerTrigger = document.querySelector('#model-picker-trigger');
+const pickerMenu = document.querySelector('#model-picker-menu');
+const pickerLabel = document.querySelector('#model-picker-label');
+const modelOptions = [...document.querySelectorAll('.model-option')];
+let selectedMode = 'SparkV1';
+
+function closeModelMenu() {
+  pickerMenu.hidden = true;
+  pickerTrigger.setAttribute('aria-expanded', 'false');
+}
+pickerTrigger.addEventListener('click', () => {
+  const opening = pickerMenu.hidden;
+  pickerMenu.hidden = !opening;
+  pickerTrigger.setAttribute('aria-expanded', String(opening));
+});
+modelOptions.forEach(option => option.addEventListener('click', () => {
+  selectedMode = option.dataset.mode;
+  pickerLabel.textContent = selectedMode;
+  modelOptions.forEach(item => item.setAttribute('aria-checked', String(item === option)));
+  closeModelMenu();
+  setStatus(selectedMode + ' selected. Ready.');
+}));
+document.addEventListener('click', event => {
+  if (!event.target.closest('#model-picker')) closeModelMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeModelMenu();
+});
+
+const API_BASE = (QUONAR_API_BASE_URL || '').trim().replace(/\/+$/, '');
+let currentUser = null;
+let history = [];
+let busy = false;
+
+function setStatus(message, type = '') {
+  status.textContent = message;
+  status.className = 'ask-status' + (type ? ' ' + type : '');
+}
+
+function addBubble(text, who = '') {
+  const node = document.createElement('div');
+  node.className = 'bubble' + (who ? ' ' + who : '');
+  node.textContent = text;
+  log.append(node);
+  log.scrollTop = log.scrollHeight;
+  return node;
+}
+
+// Render a useful Markdown subset safely. Raw HTML from the model is escaped;
+// only formatting generated here is inserted into the page.
+function renderInlineMarkdown(value) {
+  const escaped = String(value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  let out = escaped;
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/__([\s\S]+?)__/g, '<strong>$1</strong>');
+  out = out.replace(/~~([\s\S]+?)~~/g, '<del>$1</del>');
+  out = out.replace(/(^|[^\*])\*([^\*\n]+)\*/g, '$1<em>$2</em>');
+  out = out.replace(/(^|[^_])_([^_\n]+)_/g, '$1<em>$2</em>');
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return out;
+}
+
+function renderMarkdown(markdown) {
+  const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let paragraph = [];
+  let listType = null;
+  let inCode = false;
+  let codeLines = [];
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      out.push('<p>' + paragraph.map(renderInlineMarkdown).join('<br>') + '</p>');
+      paragraph = [];
+    }
+  };
+  const closeList = () => {
+    if (listType) { out.push('</' + listType + '>'); listType = null; }
+  };
+
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      flushParagraph(); closeList();
+      if (inCode) {
+        const safe = codeLines.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        out.push('<pre><code>' + safe + '</code></pre>');
+        codeLines = []; inCode = false;
+      } else inCode = true;
+      continue;
+    }
+    if (inCode) { codeLines.push(line); continue; }
+
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    const quote = line.match(/^\s*&gt;\s?(.*)$/) || line.match(/^\s*>\s?(.*)$/);
+
+    if (!line.trim()) { flushParagraph(); closeList(); continue; }
+    if (heading) {
+      flushParagraph(); closeList();
+      const level = heading[1].length;
+      out.push('<h' + level + '>' + renderInlineMarkdown(heading[2]) + '</h' + level + '>');
+    } else if (bullet || numbered) {
+      flushParagraph();
+      const wanted = bullet ? 'ul' : 'ol';
+      if (listType !== wanted) { closeList(); listType = wanted; out.push('<' + listType + '>'); }
+      out.push('<li>' + renderInlineMarkdown((bullet || numbered)[1]) + '</li>');
+    } else if (quote) {
+      flushParagraph(); closeList();
+      out.push('<blockquote>' + renderInlineMarkdown(quote[1]) + '</blockquote>');
+    } else {
+      closeList(); paragraph.push(line);
+    }
+  }
+  if (inCode) {
+    const safe = codeLines.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    out.push('<pre><code>' + safe + '</code></pre>');
+  }
+  flushParagraph(); closeList();
+  return out.join('');
+}
+
+async function typeReply(node, text) {
+  // Lightweight typewriter effect without blocking the UI for too long.
+  node.textContent = '';
+  const step = Math.max(1, Math.ceil(text.length / 500));
+  for (let i = 0; i < text.length; i += step) {
+    node.textContent += text.slice(i, i + step);
+    log.scrollTop = log.scrollHeight;
+    await new Promise(resolve => setTimeout(resolve, 8));
+  }
+  node.innerHTML = renderMarkdown(text);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('The Quonar server took too long to respond. CPU mode can be slow; please try again.');
+    if (error instanceof TypeError) throw new Error('Could not reach the Quonar server. Check that Colab is still running and api-config.js has the current ngrok URL.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function loadKeys() {
+  if (!currentUser) throw new Error('Please sign in again.');
+  if (!API_BASE || API_BASE.includes('YOUR-NGROK-URL')) throw new Error('Set the current Colab/ngrok URL in api-config.js.');
+  const token = await currentUser.getIdToken(true);
+  const response = await fetchWithTimeout(API_BASE + '/v1/keys', {
+    headers: { Authorization: 'Bearer ' + token, 'ngrok-skip-browser-warning': 'true' }
+  }, 20000);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || 'Could not load API keys (' + response.status + ').');
+  if (!Array.isArray(data.keys)) throw new Error('The server returned an invalid API-key list.');
+  const active = data.keys.filter(item => item.status === 'active').length;
+  if (!active) addBubble('You do not have an active API key yet. Open API Keys, create one, and paste it above.');
+}
+
+watchAuth(async user => {
+  if (!user || !user.emailVerified) {
+    currentUser = null;
+    location.replace('login.html');
+    return;
+  }
+  currentUser = user;
+  gate.textContent = 'Checking your Quonar account…';
+  try {
+    await loadKeys();
+    gate.hidden = true;
+    area.hidden = false;
+    setStatus('Ready. Enter your API key to start chatting.');
+  } catch (error) {
+    gate.textContent = error.message;
+    gate.classList.add('error');
+  }
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const message = promptInput.value.trim();
+  const apiKey = keyInput.value.trim();
+  if (!apiKey.startsWith('qnr_api_')) {
+    setStatus('Paste a valid qnr_api_ key first.', 'error');
+    keyInput.focus();
+    return;
+  }
+  if (!message) return;
+  if (!API_BASE || API_BASE.includes('YOUR-NGROK-URL')) {
+    setStatus('Set the current Colab/ngrok URL in api-config.js.', 'error');
+    return;
+  }
+
+  busy = true;
+  send.disabled = true;
+  promptInput.disabled = true;
+  pickerTrigger.disabled = true;
+  modelOptions.forEach(option => { option.disabled = true; });
+  addBubble(message, 'user');
+  history.push({ role: 'user', content: message });
+  promptInput.value = '';
+  const requestedModel = selectedMode;
+  setStatus(requestedModel + ' is thinking…');
+
+  try {
+    // Confirm that the selected model is actually loaded on the live backend.
+    const healthResponse = await fetchWithTimeout(API_BASE + '/health', {
+      headers: { 'ngrok-skip-browser-warning': 'true' }
+    }, 20000);
+    const health = await healthResponse.json().catch(() => ({}));
+    if (!healthResponse.ok || health.success !== true || health.status !== 'healthy') {
+      throw new Error('The Quonar server is not healthy. Open the Status tab and restart the Colab backend if it is Offline.');
+    }
+    if (!health.models || !health.models[requestedModel]) {
+      throw new Error('The server is Online, but it is running an older backend that does not report model availability. Replace the Colab cell with the latest backend file and run it again.');
+    }
+    if (health.models[requestedModel].available !== true) {
+      throw new Error(requestedModel + ' is not loaded on the backend. Check the Colab startup log before selecting it.');
+    }
+
+    const response = await fetchWithTimeout(API_BASE + '/v1/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': apiKey,
+        'ngrok-skip-browser-warning': 'true'
+      },
+      body: JSON.stringify({ model: requestedModel, messages: history.slice(-12) })
+    }, 180000);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || 'Chat request failed (' + response.status + ').');
+    if (data.model !== requestedModel) {
+      throw new Error('Model mismatch: you selected ' + requestedModel + ' but the backend reported ' + (data.model || 'no model') + '.');
+    }
+    const answer = String(data.reply || data.response || '').trim();
+    if (!answer) throw new Error('Quonar returned an empty response. Please try again.');
+    const replyNode = addBubble('', '');
+    const replyMeta = document.createElement('div');
+    replyMeta.className = 'reply-meta';
+    replyMeta.textContent = 'Quonar AI · ' + data.model + (data.runtime === 'cpu' ? ' · CPU' : '');
+    const replyBody = document.createElement('div');
+    replyBody.className = 'reply-body';
+    replyNode.append(replyMeta, replyBody);
+    await typeReply(replyBody, answer);
+    if (Array.isArray(data.sources) && data.sources.length) {
+      const sourceBox = document.createElement('div');
+      sourceBox.className = 'bubble';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Sources';
+      sourceBox.append(heading);
+      const list = document.createElement('ul');
+      for (const source of data.sources) {
+        if (!source || !/^https?:\/\//i.test(String(source.url || ''))) continue;
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = source.title || source.provider || 'Source';
+        item.append(link);
+        list.append(item);
+      }
+      if (list.children.length) { sourceBox.append(list); log.append(sourceBox); }
+    }
+    history.push({ role: 'assistant', content: answer });
+    history = history.slice(-12);
+    setStatus('Reply generated by ' + data.model + (data.runtime === 'cpu' ? ' · Running on CPU; responses may take longer.' : ''));
+  } catch (error) {
+    // Remove the failed user turn from model history so a retry is clean.
+    history.pop();
+    setStatus(error.message, 'error');
+  } finally {
+    busy = false;
+    send.disabled = false;
+    promptInput.disabled = false;
+    pickerTrigger.disabled = false;
+    modelOptions.forEach(option => { option.disabled = false; });
+    promptInput.focus();
+  }
+});
+</script></body></html>

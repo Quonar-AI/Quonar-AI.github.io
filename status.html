@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b1f">
+<meta name="description" content="Live Quonar AI service and model status.">
+<title>Status | Quonar AI</title>
+<link rel="icon" href="quonar-icon.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+.status-wrap{max-width:980px;margin:48px auto 90px;padding:0 20px}
+.status-panel{padding:clamp(20px,4vw,34px);margin-top:24px}
+.status-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.status-main{display:flex;align-items:center;gap:15px;min-width:0}
+.status-indicator{width:15px;height:15px;flex:0 0 15px;border-radius:50%;background:#9aa4b5;box-shadow:0 0 0 6px rgba(154,164,181,.12)}
+.status-indicator.online{background:#4cdb9a;box-shadow:0 0 0 6px rgba(76,219,154,.12)}
+.status-indicator.offline{background:#ff6577;box-shadow:0 0 0 6px rgba(255,101,119,.12)}
+.status-title{margin:0;font-size:clamp(25px,4vw,34px)}
+.status-subtitle{margin:5px 0 0;color:var(--muted)}
+.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:25px}
+.status-stat{padding:17px;border:1px solid var(--line);border-radius:14px;background:rgba(7,11,31,.42);min-width:0}
+.status-stat small{display:block;color:var(--muted);margin-bottom:7px}
+.status-stat strong{display:block;overflow-wrap:anywhere;font-size:15px}
+.models-head{margin:30px 0 12px;font-size:18px}
+.model-list{display:grid;gap:10px}
+.model-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(7,11,31,.35)}
+.model-name{font-weight:700}.model-base{display:block;margin-top:3px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.model-state{font-size:12px;font-weight:700;white-space:nowrap;color:var(--muted)}
+.model-state.available{color:#61dfa4}.model-state.unavailable{color:#ff8996}
+.status-notice{display:none;margin-top:17px;padding:13px 15px;border:1px solid rgba(255,190,90,.3);border-radius:12px;background:rgba(255,190,90,.06);color:#f4cf91}
+.status-notice.show{display:block}
+.status-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.status-url{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#refresh-status:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){.status-grid{grid-template-columns:1fr}.model-row{align-items:flex-start}.model-state{white-space:normal;text-align:right}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="index.html"><img src="quonar-icon.png" alt=""><span>Quonar AI</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button><nav class="nav-links" id="primary-nav"><a href="index.html">Home</a><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html" class="nav-cta">Contact</a></nav></div></header>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main class="status-wrap">
+  <header class="page-head"><span class="eyebrow">QUONAR AI · LIVE SERVICE CHECK</span><h1><span class="gradient-text">System status</span></h1><p class="intro">Check whether the Quonar AI API is reachable and which model versions are loaded in the active Colab session.</p></header>
+  <section class="glass-card status-panel" aria-live="polite">
+    <div class="status-head">
+      <div class="status-main"><span class="status-indicator" id="status-indicator"></span><div><h2 class="status-title" id="overall-status">Checking…</h2><p class="status-subtitle" id="status-description">Contacting the Quonar AI health endpoint.</p></div></div>
+      <span class="badge" id="auto-refresh-label">Auto-check every 30 seconds</span>
+    </div>
+    <div class="status-grid">
+      <div class="status-stat"><small>API response</small><strong id="api-response">Waiting for check…</strong></div>
+      <div class="status-stat"><small>Runtime</small><strong id="runtime-value">Not reported</strong></div>
+      <div class="status-stat"><small>Backend version</small><strong id="version-value">Not reported</strong></div>
+      <div class="status-stat"><small>Last checked</small><strong id="last-checked">Not checked yet</strong></div>
+    </div>
+    <div class="status-notice" id="legacy-notice"></div>
+    <h3 class="models-head">Model availability</h3>
+    <div class="model-list" id="model-list">
+      <div class="model-row"><div><span class="model-name">SparkV1</span><span class="model-base">Waiting for backend report</span></div><span class="model-state">Checking</span></div>
+      <div class="model-row"><div><span class="model-name">SparkV2</span><span class="model-base">Waiting for backend report</span></div><span class="model-state">Checking</span></div>
+      <div class="model-row"><div><span class="model-name">SparkFlash</span><span class="model-base">Waiting for backend report</span></div><span class="model-state">Checking</span></div>
+    </div>
+    <div class="status-actions"><button class="button button-primary" type="button" id="refresh-status">Refresh status ↻</button><span class="status-url" id="backend-url"></span></div>
+  </section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><span>© 2026 Quonar AI. Built for curious minds.</span><div class="footer-links"><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div></footer>
+<script src="site.js"></script><script type="module" src="nav-auth.js"></script>
+<script type="module">
+import { QUONAR_API_BASE_URL } from './api-config.js';
+
+const API_BASE = (QUONAR_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const indicator = document.querySelector('#status-indicator');
+const overall = document.querySelector('#overall-status');
+const description = document.querySelector('#status-description');
+const apiResponse = document.querySelector('#api-response');
+const runtimeValue = document.querySelector('#runtime-value');
+const versionValue = document.querySelector('#version-value');
+const lastChecked = document.querySelector('#last-checked');
+const modelList = document.querySelector('#model-list');
+const legacyNotice = document.querySelector('#legacy-notice');
+const refreshButton = document.querySelector('#refresh-status');
+const backendUrl = document.querySelector('#backend-url');
+backendUrl.textContent = API_BASE ? 'Backend: ' + API_BASE : 'Backend URL is missing from api-config.js';
+
+function setOverall(state, title, detail) {
+  indicator.className = 'status-indicator' + (state ? ' ' + state : '');
+  overall.textContent = title;
+  description.textContent = detail;
+}
+
+function renderModels(models) {
+  const names = ['SparkV1', 'SparkV2', 'SparkFlash'];
+  modelList.replaceChildren();
+  for (const name of names) {
+    const info = models && models[name];
+    const row = document.createElement('div');
+    row.className = 'model-row';
+    const left = document.createElement('div');
+    const title = document.createElement('span');
+    title.className = 'model-name';
+    title.textContent = name;
+    const base = document.createElement('span');
+    base.className = 'model-base';
+    base.textContent = info?.base_model || 'Model availability not reported by this backend';
+    left.append(title, base);
+    const state = document.createElement('span');
+    state.className = 'model-state';
+    if (!info) {
+      state.textContent = 'Unknown';
+    } else if (info.available === true) {
+      state.classList.add('available');
+      state.textContent = 'Loaded · Available';
+    } else {
+      state.classList.add('unavailable');
+      state.textContent = 'Offline · Not loaded';
+      if (info.unavailable_reason) state.title = info.unavailable_reason;
+    }
+    row.append(left, state);
+    modelList.append(row);
+  }
+}
+
+async function checkStatus() {
+  if (!API_BASE) {
+    setOverall('offline', 'Offline', 'The backend URL is not configured. Update api-config.js.');
+    apiResponse.textContent = 'No backend URL configured';
+    renderModels(null);
+    return;
+  }
+
+  refreshButton.disabled = true;
+  refreshButton.textContent = 'Checking…';
+  setOverall('', 'Checking…', 'Contacting the live /health endpoint.');
+  legacyNotice.classList.remove('show');
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(API_BASE + '/health', {
+      method: 'GET',
+      headers: { 'ngrok-skip-browser-warning': 'true' },
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || data.success !== true || data.status !== 'healthy') {
+      throw new Error('The server did not return a valid healthy response (HTTP ' + response.status + ').');
+    }
+
+    setOverall('online', 'Online', 'Quonar AI API is responding successfully.');
+    apiResponse.textContent = 'HTTP ' + response.status + ' · Healthy';
+    runtimeValue.textContent = data.runtime ? String(data.runtime).toUpperCase() : 'Not reported';
+    versionValue.textContent = data.api_version || 'Older backend (version not reported)';
+
+    if (data.models && typeof data.models === 'object') {
+      renderModels(data.models);
+      const missing = ['SparkV1', 'SparkV2', 'SparkFlash'].filter(name => !data.models[name]);
+      if (missing.length) {
+        legacyNotice.textContent = 'This backend is missing model status for ' + missing.join(', ') + '. Restart Colab with the latest Quonar backend so the model selector and Status page use the same model registry.';
+        legacyNotice.classList.add('show');
+      }
+    } else {
+      renderModels(null);
+      legacyNotice.textContent = 'The API is Online, but this is an older backend: its /health response does not contain the model registry. Restart Colab using the latest quonar_sparkflash_colab_cpu.py file to enable accurate SparkV1 / SparkV2 / SparkFlash reporting and model routing.';
+      legacyNotice.classList.add('show');
+    }
+  } catch (error) {
+    setOverall('offline', 'Offline', error.name === 'AbortError'
+      ? 'The health check timed out. Colab may be stopped, sleeping, or still starting.'
+      : 'Could not reach a healthy Quonar API. Check that Colab is running and api-config.js has the current ngrok URL.');
+    apiResponse.textContent = error.message || 'Connection failed';
+    runtimeValue.textContent = 'Not reachable';
+    versionValue.textContent = 'Not reachable';
+    renderModels(null);
+  } finally {
+    clearTimeout(timeout);
+    lastChecked.textContent = new Date().toLocaleString();
+    refreshButton.disabled = false;
+    refreshButton.textContent = 'Refresh status ↻';
+  }
+}
+
+refreshButton.addEventListener('click', checkStatus);
+checkStatus();
+setInterval(checkStatus, 30000);
+</script>
+</body>
+</html>
