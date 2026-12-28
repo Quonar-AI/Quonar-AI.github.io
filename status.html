@@ -65,9 +65,9 @@
 <footer class="site-footer"><div class="footer-inner"><span>© 2026 Quonar AI. Built for curious minds.</span><div class="footer-links"><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></div></div></footer>
 <script src="site.js"></script><script type="module" src="nav-auth.js"></script>
 <script type="module">
-import { QUONAR_API_BASE_URL } from './api-config.js';
+import * as QUONAR_CONFIG_MODULE from './api-config.js?v=20261228-2';
 
-const API_BASE = (QUONAR_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const API_BASE = String(QUONAR_CONFIG_MODULE.QUONAR_API_BASE_URL || QUONAR_CONFIG_MODULE.QUONAR_CONFIG?.API_URL || '').trim().replace(/\/+$/, '');
 const indicator = document.querySelector('#status-indicator');
 const overall = document.querySelector('#overall-status');
 const description = document.querySelector('#status-description');
